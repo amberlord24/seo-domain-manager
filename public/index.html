@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEO Fresh ↔ Expired Domain Manager</title>
+<meta name="theme-color" content="#f36c21">
+<style>
+:root{
+  --orange:#f36c21;--orange2:#e95b11;--green:#15945d;--red:#d9534f;--blue:#2878c8;
+  --ink:#262a31;--muted:#727983;--line:#e5e7eb;--bg:#f5f6f8;--row:#fff0eb;--row2:#fff8f5;
+  --shadow:0 8px 30px rgba(24,28,38,.08)
+}
+*{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit} button{cursor:pointer}
+.app{max-width:1800px;margin:auto;padding:16px}
+.top{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}.logo{width:40px;height:40px;border-radius:11px;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:900}.brand h1{font-size:17px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:12px;color:var(--ink)}.btn:hover{box-shadow:0 5px 14px rgba(0,0,0,.07);transform:translateY(-1px)}.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}.btn.green{background:var(--green);border-color:var(--green);color:#fff}.btn.red{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:11px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 13px}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.stat strong{font-size:20px;display:block;margin-top:3px}
+.tabs{display:flex;gap:6px;background:#fff;padding:6px;border:1px solid var(--line);border-radius:13px;margin-bottom:10px;overflow:auto}.tab{border:0;background:transparent;padding:9px 13px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap}.tab.active{background:#fff0e7;color:var(--orange2)}
+.panel{display:none}.panel.active{display:block}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px;margin-bottom:10px}.toolbar input,.toolbar select{height:37px;border:1px solid var(--line);border-radius:9px;padding:0 10px;outline:none;background:#fff}.toolbar input:focus,.toolbar select:focus{border-color:#f5aa7d;box-shadow:0 0 0 3px rgba(243,108,33,.10)}.grow{flex:1;min-width:220px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.tablewrap{overflow:auto;max-height:calc(100vh - 275px);min-height:380px}table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px}th{position:sticky;top:0;z-index:3;background:var(--orange);color:#fff;padding:9px 7px;font-size:11px;text-align:left;white-space:nowrap}td{border-bottom:1px solid #f1d8cf;border-right:1px solid #f2ded7;padding:4px 6px;font-size:12px;vertical-align:middle}tbody tr{background:var(--row)}tbody tr:nth-child(even){background:var(--row2)}
+.cell{width:100%;min-height:30px;border:1px solid transparent;background:transparent;border-radius:7px;padding:5px 6px;outline:none;color:var(--ink)}.cell:focus{background:#fff;border-color:#eca77d}
+.pill{border:0;border-radius:999px;padding:5px 24px 5px 9px;font-size:11px;font-weight:900;color:#fff;background:var(--green)}.pill.blank{background:#e2e5e8;color:#353b42}.pill.inactive{background:#8c929a}
+.dom{display:flex;align-items:center;gap:3px}.dom input{min-width:120px}.link{border:0;background:transparent;color:#1970bd;padding:4px}.mini{border:1px solid #d8dbe0;background:#fff;border-radius:7px;padding:5px 7px;font-size:11px}.mini.red{color:var(--red)}.mini.orange{color:var(--orange2);font-weight:800}
+.statusbar{border-top:1px solid var(--line);padding:8px 11px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#999;margin-right:5px}.dot.ok{background:var(--green)}.dot.busy{background:#dc9d00}.dot.err{background:var(--red)}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.progress{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;min-width:70px}.progress i{display:block;height:100%;background:var(--green)}.leg{background:#fff;border:1px solid #ead9d2;border-radius:9px;padding:6px;min-width:190px}.leg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.leg small{color:var(--muted);display:block;margin-top:2px}.legtop{display:flex;justify-content:space-between;gap:5px;align-items:center}.xbtn{border:0;background:transparent;color:var(--red);font-weight:900}
+.badge{display:inline-block;border-radius:999px;padding:3px 7px;font-size:10px;font-weight:900}.badge.green{background:#dcf5e9;color:#0e7547}.badge.gray{background:#e9ebee;color:#555}.badge.orange{background:#ffeadc;color:#a6460b}
+.mapping-table{min-width:1400px}.mapping-table td{padding:7px}.kw{font-weight:900}.freshdomain{color:#1267ae;font-weight:700}
+.modalbg{position:fixed;inset:0;background:rgba(15,20,28,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modalbg.show{display:flex}.modal{background:#fff;border-radius:16px;width:min(760px,100%);padding:17px;box-shadow:0 25px 80px rgba(0,0,0,.24)}.modal h2{margin:0 0 5px;font-size:18px}.modal p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}.modal textarea,.modal input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}.modal textarea{min-height:230px;font-family:ui-monospace,Consolas,monospace;font-size:11px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:7px;margin-top:11px}
+.candidate-list{max-height:390px;overflow:auto;border:1px solid var(--line);border-radius:10px}.candidate{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px;border-bottom:1px solid var(--line);align-items:center}.candidate:last-child{border-bottom:0}.candidate b{display:block}.candidate small{color:var(--muted)}
+.toast{position:fixed;right:16px;bottom:16px;background:#20242b;color:#fff;padding:10px 13px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;z-index:99;max-width:420px;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+.notice{display:none;background:#fff3cd;border:1px solid #efd879;color:#6c5900;padding:9px 12px;border-radius:10px;margin:10px 0;font-size:12px}.notice.show{display:block}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.tablewrap{max-height:none}.top{align-items:flex-start}.brand{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">SEO</div>
+      <div><h1>Fresh ↔ Expired Domain Manager</h1><small>1 Fresh Domain = maksimal 3 kaki Expired Domain dengan keyword yang sama</small></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="refreshBtn">↻ Refresh</button>
+      <button class="btn" id="tokenBtn">🔐 Token</button>
+    </div>
+  </div>
+
+  <div class="notice" id="notice">API/D1 belum tersambung. Pastikan D1 binding bernama <b>DB</b>, lalu redeploy project.</div>
+
+  <div class="stats">
+    <div class="stat"><span>Fresh Domain</span><strong id="stFresh">0</strong></div>
+    <div class="stat"><span>Expired Domain</span><strong id="stExpired">0</strong></div>
+    <div class="stat"><span>Kaki Terpasang</span><strong id="stLinks">0</strong></div>
+    <div class="stat"><span>Fresh Lengkap 3/3</span><strong id="stComplete">0</strong></div>
+    <div class="stat"><span>Expired Belum Dipakai</span><strong id="stFree">0</strong></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="fresh">Fresh Domain</button>
+    <button class="tab" data-tab="expired">Expired Domain</button>
+    <button class="tab" data-tab="mapping">Kaki Domain 3 → 1</button>
+  </div>
+
+  <section class="panel active" id="panel-fresh">
+    <div class="toolbar">
+      <input class="grow" id="freshSearch" placeholder="Cari keyword atau fresh domain...">
+      <select id="freshStatus"><option value="">Semua Status</option><option>ACTIVE</option><option>INACTIVE</option></select>
+      <button class="btn primary" id="freshAdd">+ Tambah Fresh</button>
+      <button class="btn" id="freshPaste">Paste Excel</button>
+    </div>
+    <div class="card">
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Date</th><th>Keyword</th><th>Current SV</th><th>Domain</th><th>Index</th><th>Rank</th><th>Status</th><th>Kaki</th><th>Aksi</th></tr></thead>
+          <tbody id="freshBody"></tbody>
+        </table>
+        <div class="empty" id="freshEmpty" hidden>Belum ada Fresh Domain.</div>
+      </div>
+      <div class="statusbar"><span><i class="dot" id="dot"></i><span id="syncText">Siap</span></span><span id="freshCount">0 baris</span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-expired">
+    <div class="toolbar">
+      <input class="grow" id="expiredSearch" placeholder="Cari IP, keyword, domain, atau AMP...">
+      <select id="expiredUse"><option value="">Semua</option><option value="FREE">Belum Dipakai</option><option value="USED">Sudah Jadi Kaki</option></select>
+      <button class="btn primary" id="expiredAdd">+ Tambah Expired</button>
+      <button class="btn" id="expiredPaste">Paste Excel</button>
+    </div>
+    <div class="card">
+      <div class="tablewrap">
+        <table style="min-width:1500px">
+          <thead><tr><th>IP</th><th>Date</th><th>Keyword</th><th>AMP</th><th>Domain</th><th>Index</th><th>Rank</th><th>Status</th><th>Date Ranked</th><th>Terhubung Ke</th><th>Aksi</th></tr></thead>
+          <tbody id="expiredBody"></tbody>
+        </table>
+        <div class="empty" id="expiredEmpty" hidden>Belum ada Expired Domain.</div>
+      </div>
+      <div class="statusbar"><span>Expired domain hanya dapat menjadi kaki untuk satu Fresh Domain.</span><span id="expiredCount">0 baris</span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-mapping">
+    <div class="toolbar">
+      <input class="grow" id="mapSearch" placeholder="Cari keyword atau fresh domain...">
+      <select id="mapProgress"><option value="">Semua Progress</option><option value="0">0/3</option><option value="1">1/3</option><option value="2">2/3</option><option value="3">3/3</option></select>
+      <button class="btn green" id="autoAll">⚡ Auto Pasang Semua</button>
+      <button class="btn" id="exportMap">Export Mapping CSV</button>
+    </div>
+    <div class="card">
+      <div class="tablewrap">
+        <table class="mapping-table">
+          <thead><tr><th>Keyword</th><th>Fresh Domain</th><th>Kaki 1</th><th>Kaki 2</th><th>Kaki 3</th><th>Progress</th><th>Otomatis</th></tr></thead>
+          <tbody id="mapBody"></tbody>
+        </table>
+        <div class="empty" id="mapEmpty" hidden>Tidak ada Fresh Domain yang cocok dengan filter.</div>
+      </div>
+      <div class="statusbar"><span>Pencocokan otomatis: keyword harus sama persis, tanpa membedakan huruf besar/kecil.</span><span id="mapCount">0 fresh</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="modalbg" id="freshPasteModal"><div class="modal">
+  <h2>Paste Fresh Domain</h2>
+  <p>Urutan 7 kolom: Date | Keyword | Current SV | Domain | Index | Rank | Status. Header boleh ikut.</p>
+  <textarea id="freshPasteArea" placeholder="16/07/2026&#9;heppyslot&#9;900&#9;heppyslot.org&#9;INDEX&#9;5&#9;ACTIVE"></textarea>
+  <div class="modalfoot"><button class="btn close" data-modal="freshPasteModal">Batal</button><button class="btn primary" id="freshImport">Import</button></div>
+</div></div>
+
+<div class="modalbg" id="expiredPasteModal"><div class="modal">
+  <h2>Paste Expired Domain</h2>
+  <p>Urutan 9 kolom mengikuti tabel Anda: IP | Date | Keyword | AMP | Domain | Index | Rank | Status | Date Ranked.</p>
+  <textarea id="expiredPasteArea" placeholder="168.144.140.75&#9;08/08/2026&#9;YAMAHATOTO&#9;&#9;https://domain.com&#9;INDEX&#9;1&#9;ACTIVE&#9;12/08/2026"></textarea>
+  <div class="modalfoot"><button class="btn close" data-modal="expiredPasteModal">Batal</button><button class="btn primary" id="expiredImport">Import</button></div>
+</div></div>
+
+<div class="modalbg" id="tokenModal"><div class="modal" style="max-width:450px">
+  <h2>Token Akses</h2><p>Jika APP_TOKEN diaktifkan di Cloudflare, isi token yang sama pada setiap perangkat.</p>
+  <input id="tokenInput" type="password" placeholder="APP_TOKEN">
+  <div class="modalfoot"><button class="btn red" id="clearToken">Hapus</button><button class="btn close" data-modal="tokenModal">Batal</button><button class="btn primary" id="saveToken">Simpan</button></div>
+</div></div>
+
+<div class="modalbg" id="candidateModal"><div class="modal">
+  <h2 id="candidateTitle">Pilih Expired Domain</h2>
+  <p id="candidateInfo"></p>
+  <input id="candidateSearch" placeholder="Cari domain / IP..." style="margin-bottom:9px">
+  <div class="candidate-list" id="candidateList"></div>
+  <div class="modalfoot"><button class="btn close" data-modal="candidateModal">Tutup</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const API='/api/data';
+  let fresh=[], expired=[], links=[];
+  let token=localStorage.getItem('seo_manager_token')||'';
+  let currentFreshForCandidate=null;
+  const timers=new Map();
+  const $=s=>document.querySelector(s);
+
+  const escapeHTML=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  const norm=v=>String(v||'').trim().toLowerCase();
+  const cleanIndex=v=>['INDEX','INDEXED'].includes(String(v||'').trim().toUpperCase())?'INDEX':'';
+  const cleanStatus=v=>String(v||'').trim().toUpperCase()==='INACTIVE'?'INACTIVE':'ACTIVE';
+
+  function headers(){const h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;return h}
+  async function api(options={}){
+    const res=await fetch(API,{...options,headers:{...headers(),...(options.headers||{})}});
+    if(res.status===401){openModal('tokenModal');throw new Error('Token akses salah atau belum diisi.')}
+    const text=await res.text();let data;try{data=text?JSON.parse(text):{}}catch{data={error:text}}
+    if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);return data
+  }
+  function sync(state,text){$('#dot').className='dot '+state;$('#syncText').textContent=text}
+  let toastTimer;function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2500)}
+  function openModal(id){$('#'+id).classList.add('show')} function closeModal(id){$('#'+id).classList.remove('show')}
+
+  async function load(){
+    sync('busy','Mengambil data...');
+    try{
+      const d=await api();
+      fresh=d.fresh||[];expired=d.expired||[];links=d.links||[];
+      $('#notice').classList.remove('show');sync('ok','Tersinkron');renderAll();
+    }catch(e){sync('err','Gagal tersambung');$('#notice').classList.add('show');toast(e.message);renderAll()}
+  }
+
+  function linksForFresh(id){return links.filter(l=>Number(l.fresh_id)===Number(id)).sort((a,b)=>a.id-b.id)}
+  function linkForExpired(id){return links.find(l=>Number(l.expired_id)===Number(id))}
+  function freshById(id){return fresh.find(f=>Number(f.id)===Number(id))}
+  function expiredById(id){return expired.find(e=>Number(e.id)===Number(id))}
+
+  function renderAll(){renderStats();renderFresh();renderExpired();renderMapping()}
+  function renderStats(){
+    $('#stFresh').textContent=fresh.length;$('#stExpired').textContent=expired.length;$('#stLinks').textContent=links.length;
+    $('#stComplete').textContent=fresh.filter(f=>linksForFresh(f.id).length===3).length;
+    $('#stFree').textContent=expired.filter(e=>!linkForExpired(e.id)).length;
+  }
+
+  function filteredFresh(){
+    const q=norm($('#freshSearch').value),st=$('#freshStatus').value;
+    return fresh.filter(f=>(!q||norm(f.keyword+' '+f.domain).includes(q))&&(!st||f.status===st));
+  }
+  function renderFresh(){
+    const list=filteredFresh();
+    $('#freshBody').innerHTML=list.map(f=>{
+      const lc=linksForFresh(f.id).length;
+      return `<tr data-id="${f.id}">
+        <td><input class="cell save-fresh" data-field="date" value="${escapeHTML(f.date)}"></td>
+        <td><input class="cell save-fresh" data-field="keyword" value="${escapeHTML(f.keyword)}"></td>
+        <td><input class="cell save-fresh" data-field="current_sv" value="${escapeHTML(f.current_sv)}"></td>
+        <td><div class="dom"><input class="cell save-fresh" data-field="domain" value="${escapeHTML(f.domain)}"><button class="link open" data-url="${escapeHTML(f.domain)}">↗</button></div></td>
+        <td><select class="pill save-fresh ${f.index_status==='INDEX'?'':'blank'}" data-field="index_status"><option value="" ${f.index_status!=='INDEX'?'selected':''}>—</option><option value="INDEX" ${f.index_status==='INDEX'?'selected':''}>INDEX</option></select></td>
+        <td><input class="cell save-fresh" data-field="rank" value="${escapeHTML(f.rank??'')}" inputmode="numeric"></td>
+        <td><select class="pill save-fresh ${f.status==='ACTIVE'?'':'inactive'}" data-field="status"><option ${f.status==='ACTIVE'?'selected':''}>ACTIVE</option><option ${f.status==='INACTIVE'?'selected':''}>INACTIVE</option></select></td>
+        <td><span class="badge ${lc===3?'green':lc?'orange':'gray'}">${lc}/3</span></td>
+        <td><button class="mini red delete-fresh">Hapus</button></td>
+      </tr>`
+    }).join('');
+    $('#freshEmpty').hidden=list.length!==0;$('#freshCount').textContent=`${list.length} dari ${fresh.length} baris`;
+    bindFresh();
+  }
+
+  function bindFresh(){
+    document.querySelectorAll('.save-fresh').forEach(el=>{
+      el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+        const id=Number(el.closest('tr').dataset.id),f=freshById(id),field=el.dataset.field;if(!f)return;
+        let v=el.value;if(field==='rank')v=v.trim()===''?null:Number(v);if(field==='index_status'){v=cleanIndex(v);el.classList.toggle('blank',v!=='INDEX')}if(field==='status'){v=cleanStatus(v);el.classList.toggle('inactive',v!=='ACTIVE')}f[field]=v;queueSave('fresh',id);
+      })
+    });
+    document.querySelectorAll('.delete-fresh').forEach(b=>b.onclick=()=>deleteEntity('fresh',Number(b.closest('tr').dataset.id)));
+    bindOpen();
+  }
+
+  function filteredExpired(){
+    const q=norm($('#expiredSearch').value),use=$('#expiredUse').value;
+    return expired.filter(e=>{
+      const used=!!linkForExpired(e.id);
+      return (!q||norm([e.ip,e.keyword,e.amp_url,e.domain].join(' ')).includes(q))&&(!use||(use==='FREE'&&!used)||(use==='USED'&&used))
+    })
+  }
+  function renderExpired(){
+    const list=filteredExpired();
+    $('#expiredBody').innerHTML=list.map(e=>{
+      const l=linkForExpired(e.id),f=l?freshById(l.fresh_id):null;
+      return `<tr data-id="${e.id}">
+        <td><input class="cell save-expired" data-field="ip" value="${escapeHTML(e.ip)}"></td>
+        <td><input class="cell save-expired" data-field="date" value="${escapeHTML(e.date)}"></td>
+        <td><input class="cell save-expired" data-field="keyword" value="${escapeHTML(e.keyword)}"></td>
+        <td><div class="dom"><input class="cell save-expired" data-field="amp_url" value="${escapeHTML(e.amp_url)}"><button class="link open" data-url="${escapeHTML(e.amp_url)}">↗</button></div></td>
+        <td><div class="dom"><input class="cell save-expired" data-field="domain" value="${escapeHTML(e.domain)}"><button class="link open" data-url="${escapeHTML(e.domain)}">↗</button></div></td>
+        <td><select class="pill save-expired ${e.index_status==='INDEX'?'':'blank'}" data-field="index_status"><option value="" ${e.index_status!=='INDEX'?'selected':''}>—</option><option value="INDEX" ${e.index_status==='INDEX'?'selected':''}>INDEX</option></select></td>
+        <td><input class="cell save-expired" data-field="rank" value="${escapeHTML(e.rank??'')}" inputmode="numeric"></td>
+        <td><select class="pill save-expired ${e.status==='ACTIVE'?'':'inactive'}" data-field="status"><option ${e.status==='ACTIVE'?'selected':''}>ACTIVE</option><option ${e.status==='INACTIVE'?'selected':''}>INACTIVE</option></select></td>
+        <td><input class="cell save-expired" data-field="date_ranked" value="${escapeHTML(e.date_ranked)}"></td>
+        <td>${f?`<span class="badge green">${escapeHTML(f.keyword)}</span><div style="margin-top:3px;max-width:190px;overflow:hidden;text-overflow:ellipsis">${escapeHTML(f.domain)}</div>`:'<span class="badge gray">BELUM DIPAKAI</span>'}</td>
+        <td><button class="mini red delete-expired">Hapus</button></td>
+      </tr>`
+    }).join('');
+    $('#expiredEmpty').hidden=list.length!==0;$('#expiredCount').textContent=`${list.length} dari ${expired.length} baris`;
+    bindExpired();
+  }
+  function bindExpired(){
+    document.querySelectorAll('.save-expired').forEach(el=>{
+      el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+        const id=Number(el.closest('tr').dataset.id),e=expiredById(id),field=el.dataset.field;if(!e)return;
+        let v=el.value;if(field==='rank')v=v.trim()===''?null:Number(v);if(field==='index_status'){v=cleanIndex(v);el.classList.toggle('blank',v!=='INDEX')}if(field==='status'){v=cleanStatus(v);el.classList.toggle('inactive',v!=='ACTIVE')}e[field]=v;queueSave('expired',id);
+      })
+    });
+    document.querySelectorAll('.delete-expired').forEach(b=>b.onclick=()=>deleteEntity('expired',Number(b.closest('tr').dataset.id)));
+    bindOpen();
+  }
+  function bindOpen(){document.querySelectorAll('.open').forEach(b=>b.onclick=()=>{let u=b.dataset.url.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;window.open(u,'_blank','noopener')})}
+
+  function legHTML(l){
+    if(!l)return `<button class="mini orange choose-leg">+ Pilih</button>`;
+    const e=expiredById(l.expired_id);if(!e)return '';
+    return `<div class="leg"><div class="legtop"><b title="${escapeHTML(e.domain)}">${escapeHTML(e.domain||'(domain kosong)')}</b><button class="xbtn unlink" data-link="${l.id}" title="Lepas">×</button></div><small>IP: ${escapeHTML(e.ip||'-')} · Rank: ${escapeHTML(e.rank??'-')} · ${e.index_status==='INDEX'?'INDEX':'Belum Index'}</small>${e.amp_url?`<small>AMP tersedia</small>`:''}</div>`
+  }
+  function filteredMap(){
+    const q=norm($('#mapSearch').value),p=$('#mapProgress').value;
+    return fresh.filter(f=>{const n=linksForFresh(f.id).length;return(!q||norm(f.keyword+' '+f.domain).includes(q))&&(p===''||String(n)===p)})
+  }
+  function renderMapping(){
+    const list=filteredMap();
+    $('#mapBody').innerHTML=list.map(f=>{
+      const ls=linksForFresh(f.id);const cells=[0,1,2].map(i=>`<td data-fresh="${f.id}">${legHTML(ls[i])}</td>`).join('');
+      const pct=(ls.length/3)*100;
+      return `<tr data-id="${f.id}">
+        <td class="kw">${escapeHTML(f.keyword)}</td>
+        <td><span class="freshdomain">${escapeHTML(f.domain)}</span><div style="margin-top:3px"><span class="badge ${f.status==='ACTIVE'?'green':'gray'}">${f.status}</span></div></td>
+        ${cells}
+        <td><div style="display:flex;align-items:center;gap:7px"><div class="progress"><i style="width:${pct}%"></i></div><b>${ls.length}/3</b></div></td>
+        <td><button class="btn green auto-one" ${ls.length>=3?'disabled':''}>⚡ Isi ${3-ls.length}</button></td>
+      </tr>`
+    }).join('');
+    $('#mapEmpty').hidden=list.length!==0;$('#mapCount').textContent=`${list.length} fresh`;
+    document.querySelectorAll('.auto-one').forEach(b=>b.onclick=()=>autoLink(Number(b.closest('tr').dataset.id)));
+    document.querySelectorAll('.choose-leg').forEach(b=>b.onclick=()=>showCandidates(Number(b.closest('tr').dataset.id)));
+    document.querySelectorAll('.unlink').forEach(b=>b.onclick=()=>unlink(Number(b.dataset.link)));
+  }
+
+  function queueSave(entity,id){
+    const key=entity+'-'+id;sync('busy','Menyimpan...');
+    clearTimeout(timers.get(key));timers.set(key,setTimeout(()=>saveEntity(entity,id),500))
+  }
+  async function saveEntity(entity,id){
+    const obj=entity==='fresh'?freshById(id):expiredById(id);if(!obj)return;
+    try{const d=await api({method:'PATCH',body:JSON.stringify({entity,...obj})});Object.assign(obj,d.row||{});sync('ok','Tersinkron');renderStats();renderMapping()}
+    catch(e){sync('err','Gagal menyimpan');toast(e.message)}
+  }
+  async function addEntity(entity){
+    sync('busy','Menambah...');
+    const now=new Date(),date=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+    try{
+      const body=entity==='fresh'?{entity,date,status:'ACTIVE'}:{entity,date,status:'ACTIVE'};
+      const d=await api({method:'POST',body:JSON.stringify(body)});
+      (entity==='fresh'?fresh:expired).unshift(d.row);sync('ok','Tersinkron');renderAll();
+    }catch(e){sync('err','Gagal menambah');toast(e.message)}
+  }
+  async function deleteEntity(entity,id){
+    if(!confirm('Hapus data ini? Relasi kaki yang terkait juga akan dilepas.'))return;
+    try{
+      await api({method:'DELETE',body:JSON.stringify({entity,id})});
+      if(entity==='fresh')fresh=fresh.filter(x=>x.id!==id);else expired=expired.filter(x=>x.id!==id);
+      links=links.filter(l=>entity==='fresh'?l.fresh_id!==id:l.expired_id!==id);renderAll();toast('Data dihapus.');
+    }catch(e){toast(e.message)}
+  }
+
+  async function autoLink(freshId){
+    sync('busy','Mencari kaki...');
+    try{
+      const d=await api({method:'POST',body:JSON.stringify({action:'auto_link',fresh_id:freshId})});
+      if(d.links)links=d.links;renderAll();sync('ok','Tersinkron');
+      toast(d.added?`${d.added} expired domain dipasang sebagai kaki.`:(d.message||'Tidak ada expired domain yang tersedia.'));
+    }catch(e){sync('err','Gagal');toast(e.message)}
+  }
+  async function autoAll(){
+    if(!confirm('Pasang otomatis maksimal 3 Expired Domain untuk setiap Fresh Domain ACTIVE dengan keyword yang sama?'))return;
+    sync('busy','Auto mapping semua...');
+    $('#autoAll').disabled=true;
+    try{
+      const d=await api({method:'POST',body:JSON.stringify({action:'auto_link_all'})});
+      links=d.links||links;renderAll();sync('ok','Tersinkron');toast(`${d.added||0} kaki berhasil dipasang.`);
+    }catch(e){sync('err','Gagal');toast(e.message)}
+    finally{$('#autoAll').disabled=false}
+  }
+  function showCandidates(freshId){
+    currentFreshForCandidate=freshId;const f=freshById(freshId);if(!f)return;
+    $('#candidateTitle').textContent='Pilih Kaki untuk '+f.keyword;
+    $('#candidateInfo').textContent=`Hanya Expired Domain keyword "${f.keyword}" yang belum terhubung ke Fresh Domain lain yang ditampilkan.`;
+    $('#candidateSearch').value='';renderCandidates();openModal('candidateModal')
+  }
+  function candidateRows(){
+    const f=freshById(currentFreshForCandidate),q=norm($('#candidateSearch').value);if(!f)return[];
+    return expired.filter(e=>norm(e.keyword)===norm(f.keyword)&&!linkForExpired(e.id)&&e.status==='ACTIVE'&&(!q||norm(e.domain+' '+e.ip+' '+e.amp_url).includes(q)))
+      .sort((a,b)=>(a.index_status==='INDEX'?0:1)-(b.index_status==='INDEX'?0:1)||((a.rank||999999)-(b.rank||999999)))
+  }
+  function renderCandidates(){
+    const list=candidateRows();$('#candidateList').innerHTML=list.length?list.map(e=>`<div class="candidate"><div><b>${escapeHTML(e.domain||'(domain kosong)')}</b><small>${escapeHTML(e.ip||'-')} · ${escapeHTML(e.keyword)} · Rank ${escapeHTML(e.rank??'-')} · ${e.index_status==='INDEX'?'INDEX':'Belum Index'}</small></div><button class="btn green select-candidate" data-id="${e.id}">Pilih</button></div>`).join(''):'<div class="empty" style="padding:25px">Tidak ada kandidat yang tersedia.</div>';
+    document.querySelectorAll('.select-candidate').forEach(b=>b.onclick=()=>manualLink(currentFreshForCandidate,Number(b.dataset.id)))
+  }
+  async function manualLink(freshId,expiredId){
+    try{
+      const d=await api({method:'POST',body:JSON.stringify({action:'link',fresh_id:freshId,expired_id:expiredId})});
+      links=d.links||links;closeModal('candidateModal');renderAll();toast('Kaki berhasil dipasang.');
+    }catch(e){toast(e.message)}
+  }
+  async function unlink(linkId){
+    try{
+      const d=await api({method:'DELETE',body:JSON.stringify({entity:'link',id:linkId})});
+      links=links.filter(l=>l.id!==linkId);renderAll();toast('Kaki dilepas.');
+    }catch(e){toast(e.message)}
+  }
+
+  function parseTSV(text,entity){
+    const lines=text.replace(/\r/g,'').split('\n').filter(x=>x.trim());if(!lines.length)return[];
+    let rows=lines.map(l=>l.split('\t'));
+    const first=rows[0].map(x=>norm(x));
+    const headers=entity==='fresh'?['date','keyword','current sv','domain','index','rank','status']:['ip','date','keyword','amp','domain','index','rank','status','date ranked'];
+    if(first.some(x=>headers.includes(x)))rows=rows.slice(1);
+    if(entity==='fresh')return rows.map(c=>({date:(c[0]||'').trim(),keyword:(c[1]||'').trim(),current_sv:(c[2]||'').trim(),domain:(c[3]||'').trim(),index_status:cleanIndex(c[4]),rank:String(c[5]||'').trim()===''?null:Number(String(c[5]).replace(/[^\d.-]/g,'')),status:cleanStatus(c[6])})).filter(x=>x.keyword||x.domain);
+    return rows.map(c=>({ip:(c[0]||'').trim(),date:(c[1]||'').trim(),keyword:(c[2]||'').trim(),amp_url:(c[3]||'').trim(),domain:(c[4]||'').trim(),index_status:cleanIndex(c[5]),rank:String(c[6]||'').trim()===''?null:Number(String(c[6]).replace(/[^\d.-]/g,'')),status:cleanStatus(c[7]),date_ranked:(c[8]||'').trim()})).filter(x=>x.keyword||x.domain||x.amp_url);
+  }
+  async function importRows(entity){
+    const area=entity==='fresh'?$('#freshPasteArea'):$('#expiredPasteArea'),data=parseTSV(area.value,entity);if(!data.length)return toast('Tidak ada baris yang terbaca.');
+    sync('busy',`Import ${data.length} baris...`);
+    try{
+      const d=await api({method:'POST',body:JSON.stringify({action:'bulk_'+entity,rows:data})});
+      area.value='';closeModal(entity==='fresh'?'freshPasteModal':'expiredPasteModal');toast(`${d.inserted||data.length} baris berhasil diimport.`);await load();
+    }catch(e){sync('err','Import gagal');toast(e.message)}
+  }
+
+  function exportMapping(){
+    const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const head=['Keyword','Fresh Domain','Fresh Status','Expired 1','AMP 1','IP 1','Expired 2','AMP 2','IP 2','Expired 3','AMP 3','IP 3'];
+    const out=[head.map(cell).join(',')];
+    for(const f of filteredMap()){
+      const ls=linksForFresh(f.id).map(l=>expiredById(l.expired_id));
+      const row=[f.keyword,f.domain,f.status];
+      for(let i=0;i<3;i++){const e=ls[i];row.push(e?.domain||'',e?.amp_url||'',e?.ip||'')}
+      out.push(row.map(cell).join(','));
+    }
+    const blob=new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='mapping-fresh-expired-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(a.href)
+  }
+
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');$('#panel-'+t.dataset.tab).classList.add('active')
+  });
+  document.querySelectorAll('.close').forEach(b=>b.onclick=()=>closeModal(b.dataset.modal));
+  document.querySelectorAll('.modalbg').forEach(m=>m.onclick=e=>{if(e.target===m)closeModal(m.id)});
+  $('#refreshBtn').onclick=load;$('#tokenBtn').onclick=()=>{$('#tokenInput').value=token;openModal('tokenModal')};
+  $('#saveToken').onclick=()=>{token=$('#tokenInput').value.trim();token?localStorage.setItem('seo_manager_token',token):localStorage.removeItem('seo_manager_token');closeModal('tokenModal');load()};
+  $('#clearToken').onclick=()=>{token='';localStorage.removeItem('seo_manager_token');$('#tokenInput').value='';toast('Token dihapus dari perangkat ini.')};
+
+  $('#freshAdd').onclick=()=>addEntity('fresh');$('#expiredAdd').onclick=()=>addEntity('expired');
+  $('#freshPaste').onclick=()=>openModal('freshPasteModal');$('#expiredPaste').onclick=()=>openModal('expiredPasteModal');
+  $('#freshImport').onclick=()=>importRows('fresh');$('#expiredImport').onclick=()=>importRows('expired');
+  $('#autoAll').onclick=autoAll;$('#exportMap').onclick=exportMapping;
+  $('#candidateSearch').oninput=renderCandidates;
+  ['freshSearch'].forEach(id=>$('#'+id).oninput=renderFresh);$('#freshStatus').onchange=renderFresh;
+  $('#expiredSearch').oninput=renderExpired;$('#expiredUse').onchange=renderExpired;
+  $('#mapSearch').oninput=renderMapping;$('#mapProgress').onchange=renderMapping;
+
+  load();
+})();
+</script>
+</body>
+</html>
